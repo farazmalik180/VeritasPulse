@@ -6,6 +6,7 @@ import json
 from typing import Any
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.datastructures import UploadFile
 
@@ -97,6 +98,12 @@ def create_app(
         title="VeritasPulse - Global Fact & Scam Verifier",
         version="0.1.0",
         description="Standalone AI fact-checking and scam verification webhook service powered by Groq.",
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
     app.state.settings = resolved_settings
     app.state.agent = resolved_agent

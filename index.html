@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VeritasPulse — Global Fact &amp; Scam Verifier</title>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1020; --card: #121933; --border: #253059; --text: #e8eefc; --muted: #93a3c8; --accent: #4f8cff; }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .card { width: 100%; max-width: 820px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+    .links { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .pill { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #0d1328; color: #b7ccff; text-decoration: none; font-size: 0.85rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 12px 0 6px; }
+    input[type=text], input[type=url], textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #0d1328; color: var(--text); font-size: 0.94rem; }
+    textarea { min-height: 100px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+    button { margin-top: 16px; padding: 11px 18px; border: 0; border-radius: 10px; background: var(--accent); color: white; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    pre { margin-top: 18px; background: #090d1c; border: 1px solid var(--border); border-radius: 10px; padding: 14px; white-space: pre-wrap; word-break: break-word; font-size: 0.86rem; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>VeritasPulse — Global Fact &amp; Scam Verifier</h1>
+    <p class="sub">
+      Standalone AI verification agent powered by Groq (<code>openai/gpt-oss-120b</code>), live TLS/RDAP/redirect URL inspection,
+      Tavily/Brave Search (top 3), Google Fact Check Tools API, 1,500-char input normalization, 4-turn per-sender memory, and 429 retry + fallback handling.
+    </p>
+    <div class="links">
+      <a class="pill" href="https://github.com/farazmalik180/VeritasPulse" target="_blank" rel="noreferrer">GitHub Repository</a>
+      <a class="pill" href="https://huggingface.co/spaces/MF180/VeritasPulse/tree/main" target="_blank" rel="noreferrer">Space Files &amp; Dockerfile</a>
+    </div>
+    <form id="verify-form">
+      <div class="row">
+        <div>
+          <label for="apiBase">VeritasPulse Backend URL (local or self-hosted Docker)</label>
+          <input id="apiBase" type="url" value="http://127.0.0.1:8000" required />
+        </div>
+        <div>
+          <label for="senderId">Sender ID (Window Memory Key, len=4)</label>
+          <input id="senderId" type="text" value="hf-space-user" />
+        </div>
+      </div>
+      <label for="message">Message, Claim, or Suspicious URL (auto-trimmed at 1,500 chars)</label>
+      <textarea id="message" placeholder="Paste a forwarded claim, phishing message, or suspicious URL..."></textarea>
+      <button id="submit-btn" type="submit">Send to /verify</button>
+    </form>
+    <pre id="output" hidden></pre>
+  </main>
+  <script>
+    const form = document.getElementById('verify-form');
+    const output = document.getElementById('output');
+    const btn = document.getElementById('submit-btn');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      output.hidden = false;
+      output.textContent = 'Sending request to VeritasPulse backend...';
+      try {
+        const base = document.getElementById('apiBase').value.replace(/\/+$/, '');
+        const res = await fetch(base + '/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            senderId: document.getElementById('senderId').value,
+            message: document.getElementById('message').value
+          })
+        });
+        const data = await res.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        output.textContent = 'Could not reach backend (' + err.message + '). Start locally with: uv run python -m veritaspulse';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
